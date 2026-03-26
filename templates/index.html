@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transcriber</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Screen 1: Upload -->
+    <div id="upload-screen" class="screen active">
+        <div class="upload-container">
+            <h1>Transcriber</h1>
+            <p class="subtitle">Drop a video or audio file to transcribe</p>
+            <div id="drop-zone">
+                <div class="drop-icon">&#9654;</div>
+                <p>Drag &amp; drop file here</p>
+                <p class="hint">or click to browse</p>
+                <p class="formats">mp3, wav, m4a, ogg, flac, mp4, webm, mkv, mov</p>
+                <input type="file" id="file-input" accept=".mp3,.wav,.m4a,.ogg,.flac,.mp4,.webm,.mkv,.mov" multiple hidden>
+            </div>
+            <div class="divider"><span>or</span></div>
+            <div class="url-section">
+                <input type="text" id="url-input" placeholder="Paste a YouTube, Instagram, TikTok, Facebook, or Vimeo URL">
+                <div class="url-buttons">
+                    <button id="url-download" class="url-btn">Download</button>
+                    <button id="url-submit" class="url-btn primary">Transcribe</button>
+                </div>
+            </div>
+            <div id="upload-progress" class="hidden">
+                <p id="upload-status">Uploading...</p>
+                <div class="progress-bar"><div id="upload-bar" class="progress-fill"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen: Action Picker (video uploads) -->
+    <div id="action-screen" class="screen">
+        <div class="action-container">
+            <h1>What would you like to do?</h1>
+            <p class="subtitle" id="action-filename"></p>
+            <p class="action-filesize" id="action-filesize"></p>
+            <div class="action-cards">
+                <div id="action-transcribe" class="action-card">
+                    <div class="action-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </div>
+                    <h3>Transcribe</h3>
+                    <p>Extract text from the audio track with timestamps</p>
+                </div>
+                <div id="action-compress" class="action-card">
+                    <div class="action-icon">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                    </div>
+                    <h3>Compress</h3>
+                    <p>Reduce the file size with adjustable quality</p>
+                </div>
+            </div>
+            <button id="action-back-btn" class="url-btn" style="margin-top:1.5rem">Back</button>
+        </div>
+    </div>
+
+    <!-- Screen 2: Bulk Review -->
+    <div id="bulk-review-screen" class="screen">
+        <div class="bulk-container">
+            <h1>Review Files</h1>
+            <p class="subtitle" id="bulk-count">0 of 5 files</p>
+            <div id="bulk-file-list" class="bulk-file-list"></div>
+            <div id="bulk-drop-zone" class="bulk-drop-zone">
+                <p class="hint">Drag more files here (up to 5 total)</p>
+            </div>
+            <div class="bulk-actions">
+                <button id="bulk-cancel-btn" class="url-btn">Cancel</button>
+                <button id="bulk-start-btn" class="url-btn primary">Start Transcription</button>
+            </div>
+            <p id="bulk-error" class="bulk-error hidden"></p>
+        </div>
+    </div>
+
+    <!-- Screen 3: Bulk Progress -->
+    <div id="bulk-progress-screen" class="screen">
+        <div class="bulk-container">
+            <h1>Transcribing</h1>
+            <p class="subtitle" id="bulk-progress-status">0 of 0 complete</p>
+            <div id="bulk-progress-list" class="bulk-file-list"></div>
+            <div class="bulk-actions">
+                <button id="bulk-cancel-all-btn" class="url-btn cancel-all-btn">Cancel All</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Screen 4: Viewer -->
+    <div id="viewer-screen" class="screen">
+        <div class="viewer-layout">
+            <div class="media-panel">
+                <video id="media-video" controls></video>
+                <audio id="media-audio" controls></audio>
+                <div id="file-name" class="file-name"></div>
+            </div>
+            <div class="transcript-panel">
+                <div class="transcript-header">
+                    <div class="transcript-header-row">
+                        <h2>Transcript</h2>
+                        <div class="header-right">
+                            <div id="spinner" class="spinner hidden"></div>
+                            <button id="copy-btn" class="copy-btn hidden">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span id="copy-label">Copy</span>
+                            </button>
+                            <button id="txt-btn" class="copy-btn hidden">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                                <span>Download .txt</span>
+                            </button>
+                            <button id="premiere-btn" class="copy-btn hidden">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                <span>Premiere JSON</span>
+                            </button>
+                            <button id="compress-btn" class="copy-btn hidden">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                                <span>Compress</span>
+                            </button>
+                            <button id="back-to-results-btn" class="copy-btn hidden">Back to results</button>
+                            <button id="new-btn" class="copy-btn hidden">New Transcription</button>
+                        </div>
+                    </div>
+                    <div id="job-progress" class="hidden">
+                        <div class="progress-bar"><div id="job-bar" class="progress-fill"></div></div>
+                        <span id="job-eta"></span>
+                    </div>
+                </div>
+                <div id="transcript-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compress Modal -->
+    <div id="compress-modal" class="compress-overlay hidden">
+        <div class="compress-modal">
+            <div class="compress-header">
+                <h3>Compress Video</h3>
+                <button id="compress-close" class="compress-close-btn">&times;</button>
+            </div>
+            <p id="compress-original-size" class="compress-info"></p>
+            <div id="compress-options" class="compress-options"></div>
+            <div id="compress-progress-section" class="hidden">
+                <div class="compress-progress-label">
+                    <span id="compress-progress-text">Compressing...</span>
+                    <span id="compress-progress-pct">0%</span>
+                </div>
+                <div class="progress-bar"><div id="compress-bar" class="progress-fill"></div></div>
+                <button id="compress-cancel-btn" class="url-btn" style="margin-top:0.75rem">Cancel</button>
+            </div>
+            <div id="compress-done-section" class="hidden">
+                <p id="compress-result-text" class="compress-result"></p>
+                <div class="compress-done-actions">
+                    <button id="compress-download-btn" class="url-btn primary">Download</button>
+                    <button id="compress-another-btn" class="url-btn">Compress Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
